@@ -1,0 +1,54 @@
+# Công suất phục vụ, độ trễ theo tầng và đơn giá dùng để tính kịch bản thiết kế.
+app:
+  name: LogiX-VN Parcel Classification
+  one_line: Classifies one parcel image per request and returns the sorting category.
+load:
+  peak_rps: 1200
+  peak_to_avg: 4
+  slo_p95_ms: 250
+  assumption_why: "100 trạm thay cho 1 trạm. Giả định mỗi trạm gửi trung bình 3 ảnh/s và tối đa 12 ảnh/s trong ca cao điểm."
+tiers:
+  - name: ingest
+    kind: Deployment
+    bound: cpu
+    load_share: 1.0
+    per_replica_rps: 300
+    target_util: 0.7
+    replicas_peak: 6
+    replicas_min: 2
+    latency_s: 0.015
+    in_flight: 18
+    cold_start_s: 5
+    scale_signal: cpu
+    gpu: {type: none, per_replica: 0, sharing: none}
+  - name: inference
+    kind: Deployment
+    bound: gpu
+    load_share: 1.0
+    per_replica_rps: 600
+    target_util: 0.7
+    replicas_peak: 3
+    replicas_min: 2
+    latency_s: 0.1
+    in_flight: 120
+    cold_start_s: 0.2691110309999658
+    scale_signal: queue_depth
+    gpu: {type: Tesla T4, per_replica: 1, sharing: dedicated}
+evidence:
+  from_s1: {source: bench_chlast.json, X_gpu_img_s: 22418.42202447818, T_cold_s: 0.2691110309999658}
+  from_s2: {seed: 1855, queue_policy_p95_wait_s: 2, cpu_policy_p95_wait_s: 133}
+cost:
+  gpu_hour_usd: 0.6
+  gpu_hours_per_day_min: 48
+  gpu_hours_per_day_peak: 72
+  usd_per_1k_requests: 0.0011574074
+failure_modes:
+  - what: Nhiều trạm đồng thời gửi lại ảnh sau khi mất mạng.
+    detect: Tuổi của yêu cầu cũ nhất tăng và tỷ lệ từ chối vượt ngưỡng.
+    respond: Giới hạn tải theo trạm và yêu cầu client thử lại có jitter trong deadline.
+  - what: Pod mới không tải được bản model hoặc không chạy được warmup CUDA.
+    detect: Startup probe thất bại hoặc rollout không tiến triển.
+    respond: Giữ pod cũ phục vụ và quay lui về image đã kiểm chứng.
+  - what: Ảnh từ một camera tối hoặc mờ, làm tăng tỷ lệ sai phân loại.
+    detect: Theo dõi ảnh mờ và tỷ lệ confidence thấp theo camera.
+    respond: Chuyển kiện từ camera đó sang kiểm tra thủ công và yêu cầu hiệu chỉnh camera.

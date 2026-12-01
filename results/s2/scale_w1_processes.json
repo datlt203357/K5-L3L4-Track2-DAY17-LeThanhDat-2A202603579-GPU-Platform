@@ -1,0 +1,26 @@
+{
+  "w": "w1",
+  "mode": "processes",
+  "seconds": {
+    "1": 3.3780409999890253,
+    "2": 1.9796624000300653,
+    "4": 1.2220912000047974,
+    "8": 1.173059299995657
+  },
+  "time": 1796139869.5487335,
+  "fingerprint": {
+    "python": "3.13.11",
+    "os": "Windows 10",
+    "machine": "AMD64",
+    "cpu_count": 12,
+    "node_hash": "6397866955af",
+    "time": 1796139869.6708386,
+    "nvidia_smi": {
+      "name": "NVIDIA GeForce GTX 1650 Ti",
+      "driver": "517.00",
+      "memory": "4096 MiB",
+      "uuid_hash": "4708f64139dc"
+    },
+    "torch": null
+  }
+}
