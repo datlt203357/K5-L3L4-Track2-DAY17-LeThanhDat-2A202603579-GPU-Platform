@@ -31,11 +31,11 @@ tiers:
     replicas_min: 2
     latency_s: 0.1
     in_flight: 120
-    cold_start_s: 0.2691110309999658
+    cold_start_s: 0.2028355269999338
     scale_signal: queue_depth
     gpu: {type: Tesla T4, per_replica: 1, sharing: dedicated}
 evidence:
-  from_s1: {source: bench_chlast.json, X_gpu_img_s: 22418.42202447818, T_cold_s: 0.2691110309999658}
+  from_s1: {source: bench_t4_infer32.json, X_gpu_img_s: 2374.2741047197505, T_cold_s: 0.2028355269999338}
   from_s2: {seed: 1855, queue_policy_p95_wait_s: 2, cpu_policy_p95_wait_s: 133}
 cost:
   gpu_hour_usd: 0.6

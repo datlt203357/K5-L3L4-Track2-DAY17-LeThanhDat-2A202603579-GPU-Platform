@@ -35,7 +35,7 @@ Fit bình phương tối thiểu cho `T(n)/T(1) = s + (1−s)/n` tại 2, 4 và 
 
 ## Autoscale theo CPU và theo hàng đợi
 
-Tôi chạy lượt đầu với fixture 20 giây. Sau khi chọn tag `chlast`, tôi nhờ AI chạy lại cả hai policy trên cùng seed **1855** với cold start **0,269 giây** lấy từ [export S1](../../results/s1.json). Cả hai lượt mới đều phục vụ **1.716 yêu cầu**.
+Tôi chạy lượt đầu với fixture 20 giây. Sau khi đo lại S1 trên Colab và chọn tag `t4_infer32`, tôi nhờ AI chạy lại cả hai policy trên cùng seed **1855** với cold start **0,203 giây** lấy từ [export S1](../../results/s1.json). Cả hai lượt mới đều phục vụ **1.716 yêu cầu**.
 
 | Chỉ số | [CPU](../../results/s2/autoscale_cpu_sim.json) | [Queue](../../results/s2/autoscale_queue_sim.json) |
 |---|---:|---:|

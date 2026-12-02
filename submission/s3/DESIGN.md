@@ -8,9 +8,9 @@ Camera tại mỗi trạm gửi một ảnh trên mỗi yêu cầu. Dịch vụ 
 
 ## 2. Nút thắt và bằng chứng
 
-Ingress tốn CPU để kiểm tra và giải mã ảnh. Phần phân loại bằng ResNet-18 chạy trên GPU. Với tag `chlast`, [benchmark T4](../../results/s1/bench_chlast.json) đạt **22.418,42 ảnh/s** ở batch 256, p95 **9,38 ms/batch** và cold start **0,269 giây**. Dịch vụ nhận một ảnh trên mỗi request. Tôi tạm tính **600 req/s/GPU** để chừa chỗ cho batch nhỏ, xếp hàng và chi phí phục vụ. Công suất này cần được đo lại với luồng ảnh của các trạm. [Export S1](../../results/s1.json)
+Ingress tốn CPU để kiểm tra và giải mã ảnh. Phần phân loại bằng ResNet-18 chạy trên GPU. Với tag `t4_infer32`, [benchmark T4](../../results/s1/bench_t4_infer32.json) đạt **2.374,27 ảnh/s** ở batch 32, p95 **4,18 ms/batch** và cold start **0,203 giây**. Dịch vụ nhận một ảnh trên mỗi request. Tôi tạm tính **600 req/s/GPU** để chừa chỗ cho batch nhỏ, xếp hàng và chi phí phục vụ. Công suất này cần được đo lại với luồng ảnh của các trạm. [Export S1](../../results/s1.json)
 
-Hai lượt mô phỏng S2 dùng cold start **0,269 giây** từ `chlast` và cùng seed **1855**. Policy theo hàng đợi giảm p95 chờ từ **133 xuống 2 giây** và dùng **325 worker-giây** so với **216** của policy CPU. Tôi chọn hàng đợi làm tín hiệu scale vì nó phản ánh lượng việc đang chờ trong lúc CPU còn thấp. SLO 250 ms của dịch vụ cần được kiểm tra bằng phép thử đầu cuối riêng. [Kết quả S2](../../results/s2.json)
+Hai lượt mô phỏng S2 dùng cold start **0,203 giây** từ `t4_infer32` và cùng seed **1855**. Policy theo hàng đợi giảm p95 chờ từ **133 xuống 2 giây** và dùng **325 worker-giây** so với **216** của policy CPU. Tôi chọn hàng đợi làm tín hiệu scale vì nó phản ánh lượng việc đang chờ trong lúc CPU còn thấp. SLO 250 ms của dịch vụ cần được kiểm tra bằng phép thử đầu cuối riêng. [Kết quả S2](../../results/s2.json)
 
 ## 3. Sizing
 
@@ -21,7 +21,7 @@ Mọi request hợp lệ đi qua cả hai tầng. Số replica là `ceil(tải t
 | Ingress CPU | 300 req/s | 2 / 6 | 0,015 s | 18 |
 | Inference T4 | 600 req/s | 2 / 3 | 0,100 s | 120 |
 
-Ở tải đỉnh, `λ × T_cold` cho khoảng **6.000 request** trong 5 giây khởi động ingress giả định và **323 request** trong 0,269 giây cold start đo được của inference. Nếu hai T4 đang Ready, công suất ở mức sử dụng mục tiêu là 840 req/s, nên khoảng **97 request** sẽ đến vượt công suất mục tiêu trong 0,269 giây đó. Thời gian pod thực sự Ready còn phụ thuộc vào cấp node, kéo image và khởi động container. Vì vậy tôi vẫn cấp replica trước ca và giới hạn thời gian chờ của hàng đợi.
+Ở tải đỉnh, `λ × T_cold` cho khoảng **6.000 request** trong 5 giây khởi động ingress giả định và **243 request** trong 0,203 giây cold start đo được của inference. Nếu hai T4 đang Ready, công suất ở mức sử dụng mục tiêu là 840 req/s, nên khoảng **73 request** sẽ đến vượt công suất mục tiêu trong 0,203 giây đó. Thời gian pod thực sự Ready còn phụ thuộc vào cấp node, kéo image và khởi động container. Vì vậy tôi vẫn cấp replica trước ca và giới hạn thời gian chờ của hàng đợi.
 
 ## 4. Kiến trúc và scale
 
